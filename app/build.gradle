@@ -1,2 +1,2 @@
 plugins { id 'com.android.application' }
-android { namespace 'org.akaliko.moontide'; compileSdk 35; defaultConfig { applicationId 'org.akaliko.moontide'; minSdk 26; targetSdk 35; versionCode 2; versionName '1.1-preview' } }
+android { namespace 'org.akaliko.moontide'; compileSdk 35; defaultConfig { applicationId 'org.akaliko.moontide'; minSdk 26; targetSdk 35; versionCode 3; versionName '1.0.1' } }
