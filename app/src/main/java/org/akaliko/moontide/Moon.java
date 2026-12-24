@@ -1,6 +1,14 @@
 package org.akaliko.moontide;
-import android.graphics.*; import android.appwidget.*; import android.content.*; import android.widget.*;
+import android.graphics.*;import android.appwidget.*;import android.content.*;import android.widget.*;import android.os.Bundle;
 public class Moon extends AppWidgetProvider {
-public void onUpdate(Context c, AppWidgetManager m,int[] ids){ double age=((System.currentTimeMillis()/86400000.0-10962.7597)%29.530588853+29.530588853)%29.530588853; int pct=(int)Math.round(50*(1-Math.cos(2*Math.PI*age/29.530588853))); String[] phases={"New","Waxing crescent","First quarter","Waxing gibbous","Full","Waning gibbous","Last quarter","Waning crescent"}; for(int id:ids){RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);v.setTextViewText(R.id.value,"MOON\n"+phases[(int)Math.round(age/29.530588853*8)%8]+"\n"+pct+"% (est.)");Bitmap bmp=Bitmap.createBitmap(240,240,Bitmap.Config.ARGB_8888); Canvas canvas=new Canvas(bmp); Paint paint=new Paint(3); double phase=2*Math.PI*age/29.530588853; for(int y=-10;y<=10;y++)for(int x=-10;x<=10;x++){double z=Math.sqrt(Math.max(0,100-x*x-y*y));if(x*x+y*y>100)continue;boolean lit=x*Math.sin(phase)-z*Math.cos(phase)>0;paint.setColor(lit?Color.WHITE:0xff454545);canvas.drawCircle(120+x*10,120+y*10,3.6f,paint);}v.setImageViewBitmap(R.id.graphic,bmp);m.updateAppWidget(id,v);}}
-public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,android.os.Bundle b){onUpdate(c,m,new int[]{id});}
+public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids){
+Bundle o=m.getAppWidgetOptions(id);int w=Math.max(80,Math.min(600,o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,150))),h=Math.max(80,Math.min(600,o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,240)));
+Bitmap b=Bitmap.createBitmap(w*2,h*2,Bitmap.Config.ARGB_8888);Canvas cv=new Canvas(b);cv.scale(2,2);Paint p=new Paint(3);p.setColor(0xff191919);cv.drawRoundRect(0,0,w,h,Math.min(w,h)*.14f,Math.min(w,h)*.14f,p);
+double age=((System.currentTimeMillis()/86400000.0-10962.7597)%29.530588853+29.530588853)%29.530588853,phase=2*Math.PI*age/29.530588853;int pct=(int)Math.round(50*(1-Math.cos(phase)));
+String[] names={"New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"};String name=names[(int)Math.round(age/29.530588853*8)%8];
+float s=Math.min(w,h);p.setTextAlign(Paint.Align.CENTER);p.setColor(0xffbbbbbb);p.setTextSize(Math.min(s*.085f,h*.09f));cv.drawText("MOON PHASE",w/2f,h*.12f,p);
+float radius=Math.min(w*.27f,h*.18f);for(int y=-10;y<=10;y++)for(int x=-10;x<=10;x++){if(x*x+y*y>100)continue;double z=Math.sqrt(100-x*x-y*y);p.setColor(x*Math.sin(phase)-z*Math.cos(phase)>0?Color.WHITE:0xff454545);cv.drawCircle(w/2f+x*radius/10,h*.37f+y*radius/10,radius*.036f,p);}
+p.setColor(Color.WHITE);p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextSize(Math.min(s*.13f,h*.12f));if(p.measureText(name)>w*.84f)p.setTextSize(p.getTextSize()*w*.84f/p.measureText(name));cv.drawText(name,w/2f,h*.73f,p);p.setTypeface(Typeface.DEFAULT);p.setColor(0xffbbbbbb);p.setTextSize(Math.min(s*.085f,h*.09f));cv.drawText("Illumination "+pct+"%",w/2f,h*.90f,p);
+RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);v.setImageViewBitmap(R.id.graphic,b);v.setViewVisibility(R.id.value,8);m.updateAppWidget(id,v);}}
+public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle b){onUpdate(c,m,new int[]{id});}
 }
