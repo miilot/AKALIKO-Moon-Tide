@@ -1,0 +1,3 @@
+package org.akaliko.moontide;
+import android.appwidget.*; import android.content.*; import android.widget.*;
+public class Tide extends AppWidgetProvider { public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids){RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);v.setTextViewText(R.id.value,"TIDE\nNo verified station data");m.updateAppWidget(id,v);}} public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,android.os.Bundle b){onUpdate(c,m,new int[]{id});}}
