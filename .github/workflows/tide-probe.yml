@@ -1,0 +1,27 @@
+name: Tide source verification
+on:
+  push:
+    paths:
+      - '.github/workflows/tide-probe.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fetch public tide predictions
+        run: |
+          curl --fail --location --max-time 40 --retry 1 'https://fews2.hii.or.th/model-output/data_portal/tide_table/summary.txt' -o /tmp/tide.csv
+          python3 - <<'PY'
+          import csv
+          with open('/tmp/tide.csv',encoding='utf-8-sig') as f:
+              r=csv.DictReader(f)
+              required={'code','station.name.EN','date','max_value','max_time','min_value','min_time','time_0000','time_0400','time_0800','time_1200','time_1600','time_2000'}
+              assert required.issubset(set(r.fieldnames or [])), 'Unexpected schema'
+              rows=list(r)
+              assert rows, 'Empty feed'
+              print('Rows:',len(rows))
+              print('Stations:',len({x['code'] for x in rows}))
+              print('Dates:',sorted({x['date'] for x in rows}))
+              print('Songkhla match:',any('songkhla' in x['station.name.EN'].lower() for x in rows))
+          PY
