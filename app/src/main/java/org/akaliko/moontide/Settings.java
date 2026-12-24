@@ -1,0 +1,5 @@
+package org.akaliko.moontide;
+import android.app.*;import android.appwidget.*;import android.os.*;import android.widget.*;import android.content.*;
+public class Settings extends Activity {
+public void onCreate(Bundle b){super.onCreate(b);int id=getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,-1);if(id<0){finish();return;}LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(32,32,32,32);TextView t=new TextView(this);t.setText("Background opacity");l.addView(t);SeekBar s=new SeekBar(this);s.setMax(100);s.setProgress(Math.round(getSharedPreferences("widget",0).getInt("alpha"+id,255)*100f/255));l.addView(s);Button save=new Button(this);save.setText("Apply");l.addView(save);setContentView(l);save.setOnClickListener(v->{getSharedPreferences("widget",0).edit().putInt("alpha"+id,Math.round(s.getProgress()*255f/100)).apply();AppWidgetManager m=AppWidgetManager.getInstance(this);AppWidgetProviderInfo info=m.getAppWidgetInfo(id);if(info!=null){if(info.provider.getClassName().endsWith(".Moon"))new Moon().onUpdate(this,m,new int[]{id});else new Tide().onUpdate(this,m,new int[]{id});}finish();});}
+}
