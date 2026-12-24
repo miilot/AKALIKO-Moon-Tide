@@ -24,4 +24,13 @@ jobs:
               print('Stations:',len({x['code'] for x in rows}))
               print('Dates:',sorted({x['date'] for x in rows}))
               print('Songkhla match:',any('songkhla' in x['station.name.EN'].lower() for x in rows))
+              import math
+              def distance(x):
+                  a,b=map(math.radians,[7.2,100.6])
+                  c,d=map(math.radians,[float(x['lat']),float(x['long'])])
+                  q=math.sin((c-a)/2)**2+math.cos(a)*math.cos(c)*math.sin((d-b)/2)**2
+                  return 12742*math.asin(min(1,math.sqrt(q)))
+              for x in sorted(rows,key=distance)[:6]:
+                  print('Candidate:',x['code'],x['station.name.EN'],round(distance(x),1),'km')
+              print('Candidates only: basin and datum require independent verification')
           PY
